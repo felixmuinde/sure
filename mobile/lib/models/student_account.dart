@@ -4,6 +4,8 @@ class StudentAccount {
     required this.status,
     required this.totalFinanced,
     required this.repaymentsReceived,
+    required this.commitmentFeesPaid,
+    required this.isaContractSignedDate,
     required this.maxAmount,
     required this.installmentsPaid,
     required this.maxInstallments,
@@ -16,6 +18,12 @@ class StudentAccount {
   // Not yet returned by the Metabase question — null means "unavailable",
   // distinct from a real 0. The UI renders unavailable fields as "—".
   final double? repaymentsReceived;
+  // Same convention as repaymentsReceived: null means "unavailable" (the
+  // Metabase column isn't populated yet), distinct from a real 0.
+  final double? commitmentFeesPaid;
+  // Nullable YYYY-MM-DD string (a date, not a datetime, so timezone
+  // conversion can't shift the calendar day). Null/invalid hides the row.
+  final String? isaContractSignedDate;
   final double maxAmount;
   final int? installmentsPaid;
   final int maxInstallments;
@@ -27,6 +35,8 @@ class StudentAccount {
       status: (json['status'] as String?) ?? '',
       totalFinanced: _toDouble(json['total_financed']),
       repaymentsReceived: _toDoubleOrNull(json['repayments_received']),
+      commitmentFeesPaid: _toDoubleOrNull(json['commitment_fees_paid']),
+      isaContractSignedDate: (json['isa_contract_signed_date'] as String?),
       maxAmount: _toDouble(json['max_amount']),
       installmentsPaid: _toIntOrNull(json['installments_paid']),
       maxInstallments: _toInt(json['max_installments']),

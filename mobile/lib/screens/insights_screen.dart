@@ -192,6 +192,9 @@ class _AccountSummaryView extends StatelessWidget {
                     repaymentsReceived: loading
                         ? null
                         : _formatOrDash(account!.repaymentsReceived, fmt),
+                    commitmentFeesPaid: loading
+                        ? null
+                        : _formatOrDash(account!.commitmentFeesPaid, fmt),
                     loading: loading,
                   ),
 
@@ -206,6 +209,9 @@ class _AccountSummaryView extends StatelessWidget {
                         repaymentsReceived: loading
                             ? null
                             : _formatOrDash(account!.repaymentsReceived, fmt),
+                        commitmentFeesPaid: loading
+                            ? null
+                            : _formatOrDash(account!.commitmentFeesPaid, fmt),
                         loading: loading,
                       ),
                       const SizedBox(height: 12),
@@ -900,12 +906,14 @@ class _IsaFinancingCard extends StatelessWidget {
     required this.theme,
     required this.totalFinanced,
     required this.repaymentsReceived,
+    required this.commitmentFeesPaid,
     required this.loading,
   });
 
   final ThemeData theme;
   final String? totalFinanced;
   final String? repaymentsReceived;
+  final String? commitmentFeesPaid;
   final bool loading;
 
   @override
@@ -964,14 +972,18 @@ class _IsaFinancingCard extends StatelessWidget {
             const SizedBox(height: 20),
             Divider(height: 1, color: theme.dividerColor),
             const SizedBox(height: 16),
-            Align(
-              alignment: Alignment.centerRight,
-              child: _StatItem(
-                label: 'Repayments\nReceived',
-                value: loading ? null : repaymentsReceived,
-                theme: theme,
-                align: CrossAxisAlignment.end,
-              ),
+            _StatItem(
+              label: 'Repayments Received',
+              value: loading ? null : repaymentsReceived,
+              theme: theme,
+              align: CrossAxisAlignment.start,
+            ),
+            const SizedBox(height: 16),
+            _StatItem(
+              label: 'Commitment Fees Paid',
+              value: loading ? null : commitmentFeesPaid,
+              theme: theme,
+              align: CrossAxisAlignment.start,
             ),
           ],
         ),

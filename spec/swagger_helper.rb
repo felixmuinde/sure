@@ -159,6 +159,22 @@ RSpec.configure do |config|
               meta: { '$ref' => '#/components/schemas/Pagination' }
             }
           },
+          StudentAccount: {
+            type: :object,
+            required: %w[email status currency],
+            properties: {
+              email: { type: :string },
+              status: { type: :string, description: 'ISA status label from the Chancen warehouse' },
+              total_financed: { type: :number, format: :double, nullable: true },
+              repayments_received: { type: :number, format: :double, nullable: true, description: 'Null when unavailable, distinct from 0' },
+              commitment_fees_paid: { type: :number, format: :double, nullable: true, description: 'Null when unavailable, distinct from 0' },
+              isa_contract_signed_date: { type: :string, format: :date, nullable: true, description: 'YYYY-MM-DD; null when unavailable or not yet signed' },
+              max_amount: { type: :number, format: :double, nullable: true },
+              installments_paid: { type: :integer, nullable: true },
+              max_installments: { type: :integer, nullable: true },
+              currency: { type: :string }
+            }
+          },
           ErrorResponse: {
             type: :object,
             required: %w[error],

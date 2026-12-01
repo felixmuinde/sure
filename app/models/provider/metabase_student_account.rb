@@ -6,6 +6,8 @@ class Provider::MetabaseStudentAccount < Provider
     :status,
     :total_financed,
     :repayments_received,
+    :commitment_fees_paid,
+    :isa_contract_signed_date,
     :max_amount,
     :installments_paid,
     :max_installments,
@@ -43,14 +45,16 @@ class Provider::MetabaseStudentAccount < Provider
     def_at = ->(col) { idx = cols.index(col); idx && row[idx] }
 
     StudentAccountData.new(
-      email:               strip_pii(def_at.("email")).to_s,
-      status:              (def_at.("isa_status") || def_at.("status")).to_s,
-      total_financed:      def_at.("total_financed")&.to_f,
-      repayments_received: def_at.("repayments_received")&.to_f,
-      max_amount:          def_at.("max_amount")&.to_f,
-      installments_paid:   def_at.("installments_paid")&.to_i,
-      max_installments:    def_at.("max_installments")&.to_i,
-      currency:            def_at.("currency") || "KES"
+      email:                    strip_pii(def_at.("email")).to_s,
+      status:                   (def_at.("isa_status") || def_at.("status")).to_s,
+      total_financed:           def_at.("total_financed")&.to_f,
+      repayments_received:      def_at.("repayments_received")&.to_f,
+      commitment_fees_paid:     def_at.("commitment_fees_paid")&.to_f,
+      isa_contract_signed_date: def_at.("isa_contract_signed_date").presence&.to_s,
+      max_amount:               def_at.("max_amount")&.to_f,
+      installments_paid:        def_at.("installments_paid")&.to_i,
+      max_installments:         def_at.("max_installments")&.to_i,
+      currency:                 def_at.("currency") || "KES"
     )
   rescue Faraday::Error => e
     body = e.response&.dig(:body).presence || "no body"
