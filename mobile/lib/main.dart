@@ -106,6 +106,21 @@ ThemeData _chancenBranded(ThemeData base) {
   return themed;
 }
 
+/// Whether the onboarding/consent gate is satisfied.
+///
+/// The local flag ([PreferencesService.getOnboardingComplete]) is a
+/// non-durable cache: it lives in SharedPreferences, which is wiped on
+/// uninstall. On iOS the auth token and user survive reinstall in the Keychain,
+/// so for a signed-in user the server's consent state is authoritative. Trust
+/// it so a reinstall with current consent does not re-prompt, while a genuinely
+/// missing or stale consent still falls through to the country/consent screens.
+bool isOnboardingComplete({
+  required bool localFlag,
+  required bool isAuthenticated,
+  required bool countryConfirmationRequired,
+}) =>
+    localFlag || (isAuthenticated && !countryConfirmationRequired);
+
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await ApiConfig.initialize();
@@ -426,7 +441,12 @@ class _AppWrapperState extends State<AppWrapper> with WidgetsBindingObserver {
 
         // Onboarding (country select + consent) must complete before the app
         // is accessible, even when the user signed up on page 1 of the flow.
-        if (!_onboardingComplete) {
+        final onboardingComplete = isOnboardingComplete(
+          localFlag: _onboardingComplete,
+          isAuthenticated: authProvider.isAuthenticated,
+          countryConfirmationRequired: authProvider.countryConfirmationRequired,
+        );
+        if (!onboardingComplete) {
           return OnboardingScreen(
             onComplete: _onOnboardingComplete,
             initialPage: authProvider.isAuthenticated ? 2 : 0,
