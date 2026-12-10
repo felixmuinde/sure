@@ -9121,6 +9121,107 @@ paths:
             application/json:
               schema:
                 "$ref": "#/components/schemas/ErrorResponse"
+  "/api/v1/my_account":
+    get:
+      summary: Show the student's ISA account summary
+      tags:
+      - My Account
+      description: Returns the signed-in user's ISA account summary from the Metabase
+        warehouse. Requires read scope.
+      security:
+      - apiKeyAuth: []
+      responses:
+        '200':
+          description: account summary returned
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  email:
+                    type: string
+                  status:
+                    type: string
+                  total_financed:
+                    type: number
+                    nullable: true
+                  repayments_received:
+                    type: number
+                    nullable: true
+                  max_amount:
+                    type: number
+                    nullable: true
+                  installments_paid:
+                    type: integer
+                    nullable: true
+                  max_installments:
+                    type: integer
+                    nullable: true
+                  currency:
+                    type: string
+        '401':
+          description: authentication required
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ErrorResponse"
+        '404':
+          description: no ISA record for this account
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ErrorResponse"
+        '503':
+          description: student account data is not configured
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ErrorResponse"
+  "/api/v1/my_account_transactions":
+    get:
+      summary: List the student's ISA payment history
+      tags:
+      - My Account
+      description: Returns the signed-in user's ISA payment history from the Metabase
+        warehouse. Requires read scope and a verified email.
+      security:
+      - apiKeyAuth: []
+      responses:
+        '200':
+          description: payment history returned
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    payment_type:
+                      type: string
+                    amount:
+                      type: number
+                    currency:
+                      type: string
+                    payment_date:
+                      type: string
+        '401':
+          description: authentication required
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ErrorResponse"
+        '403':
+          description: email verification required
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ErrorResponse"
+        '503':
+          description: student transaction data is not configured
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ErrorResponse"
   "/api/v1/provider_connections":
     get:
       summary: Lists provider connection status summaries
