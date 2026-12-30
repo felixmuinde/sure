@@ -30,6 +30,7 @@ class User < ApplicationRecord
   has_many :push_subscriptions, dependent: :destroy
   has_many :webauthn_credentials, dependent: :destroy
   has_many :mobile_devices, dependent: :destroy
+  has_one :chancen_id_binding, dependent: :destroy
   has_many :invitations, foreign_key: :inviter_id, dependent: :destroy
   has_many :impersonator_support_sessions, class_name: "ImpersonationSession", foreign_key: :impersonator_id, dependent: :destroy
   has_many :impersonated_support_sessions, class_name: "ImpersonationSession", foreign_key: :impersonated_id, dependent: :destroy
@@ -140,6 +141,25 @@ class User < ApplicationRecord
     return authenticate_by(email: normalized, password: password) unless legacy_user
 
     legacy_user if legacy_user.authenticate(password)
+  end
+
+  # Mirrors authenticate_by_email for the Chancen ID sign-in path: resolve the
+  # CID to its bound user, then verify the password on that exact user. Burns a
+  # bcrypt hash for unknown CIDs and for users without a local password so
+  # response time does not reveal which CIDs have Companion accounts or which
+  # accounts are SSO-only, matching authenticate_by_email's timing behavior.
+  def self.authenticate_by_chancen_id(chancen_id:, password:)
+    return nil if password.nil? || password.to_s.empty?
+
+    password = password.to_s
+    user = ChancenIdBinding.active_user_for(chancen_id)
+
+    if user.nil? || user.password_digest.blank?
+      new(password: password) # equalize response time; result discarded
+      return nil
+    end
+
+    user if user.authenticate(password)
   end
 
   # Legacy rows were always stored normalized (`normalizes :email` predates

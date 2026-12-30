@@ -82,6 +82,27 @@ class Rack::Attack
     email.to_s.downcase.strip.presence
   }
 
+  # Companion's Chancen ID sign-in posts a chancen_id instead of an email to the
+  # same login endpoint, usually as JSON — peek the body the same way so the
+  # per-identifier throttle isn't bypassed. The strip/upcase MUST match
+  # ChancenIdBinding.normalize so the throttle key is the same identity the
+  # lookup resolves; keep them in sync.
+  json_request_chancen_id = ->(request) do
+    next nil unless request.media_type == "application/json" && request.body.respond_to?(:rewind)
+
+    body = request.body.read
+    request.body.rewind
+    payload = JSON.parse(body)
+    payload["chancen_id"] if payload.is_a?(Hash)
+  rescue JSON::ParserError, TypeError
+    nil
+  end
+
+  credential_guess_chancen_id = ->(request) {
+    cid = request.params["chancen_id"].presence || json_request_chancen_id.call(request)
+    cid.to_s.strip.upcase.presence
+  }
+
   # None of the routes below are declared `format: false`, so Rails' default
   # `(.:format)` segment means e.g. "/sessions.json" still reaches
   # SessionsController#create even though request.path for that request is
@@ -133,6 +154,12 @@ class Rack::Attack
 
   throttle("api_login/email", limit: 10, period: 1.minute) do |request|
     credential_guess_email.call(request) if request.post? && credential_guess_path.call(request, "/api/v1/auth/login")
+  end
+
+  # Per-CID budget for the Chancen ID login path; api_login/ip already covers
+  # the IP dimension regardless of which identifier is submitted.
+  throttle("api_login/chancen_id", limit: 10, period: 1.minute) do |request|
+    credential_guess_chancen_id.call(request) if request.post? && credential_guess_path.call(request, "/api/v1/auth/login")
   end
 
   throttle("api_sso_link/ip", limit: 10, period: 1.minute) do |request|

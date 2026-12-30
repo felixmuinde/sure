@@ -441,6 +441,81 @@ class Api::V1::AuthControllerTest < ActionDispatch::IntegrationTest
     assert device.active?
   end
 
+  test "should login existing user by chancen_id and return OAuth tokens" do
+    user = users(:family_admin)
+    user.mobile_devices.destroy_all
+    ChancenIdBinding.create!(user: user, chancen_id: "CID-100")
+
+    assert_difference("MobileDevice.count", 1) do
+      assert_difference("Doorkeeper::AccessToken.count", 1) do
+        post "/api/v1/auth/login", params: {
+          chancen_id: "CID-100",
+          password: user_password_test,
+          device: @device_info
+        }
+      end
+    end
+
+    assert_response :success
+    response_data = JSON.parse(response.body)
+    assert_equal user.id.to_s, response_data["user"]["id"]
+    assert response_data["access_token"].present?
+  end
+
+  test "login by chancen_id normalizes case and surrounding whitespace" do
+    user = users(:family_admin)
+    ChancenIdBinding.create!(user: user, chancen_id: "CID-100")
+
+    post "/api/v1/auth/login", params: {
+      chancen_id: "  cid-100  ",
+      password: user_password_test,
+      device: @device_info
+    }
+
+    assert_response :success
+    assert_equal user.id.to_s, JSON.parse(response.body)["user"]["id"]
+  end
+
+  test "login by chancen_id rejects a wrong password" do
+    user = users(:family_admin)
+    ChancenIdBinding.create!(user: user, chancen_id: "CID-100")
+
+    assert_no_difference("Doorkeeper::AccessToken.count") do
+      post "/api/v1/auth/login", params: {
+        chancen_id: "CID-100", password: "wrong-password", device: @device_info
+      }
+    end
+
+    assert_response :unauthorized
+  end
+
+  test "login by an unknown chancen_id is rejected without issuing tokens" do
+    assert_no_difference("Doorkeeper::AccessToken.count") do
+      post "/api/v1/auth/login", params: {
+        chancen_id: "CID-DOES-NOT-EXIST", password: user_password_test, device: @device_info
+      }
+    end
+
+    assert_response :unauthorized
+  end
+
+  test "login requires exactly one of email or chancen_id" do
+    user = users(:family_admin)
+    ChancenIdBinding.create!(user: user, chancen_id: "CID-100")
+
+    # Both identifiers
+    post "/api/v1/auth/login", params: {
+      email: user.email, chancen_id: "CID-100", password: user_password_test, device: @device_info
+    }
+    assert_response :bad_request
+
+    # Neither identifier
+    post "/api/v1/auth/login", params: {
+      password: user_password_test, device: @device_info
+    }
+    assert_response :bad_request
+  end
+
   test "should login a user whose email row is still legacy plaintext" do
     user = users(:family_admin)
     email = store_legacy_plaintext_email(user)

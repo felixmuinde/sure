@@ -104,7 +104,11 @@ module Api
       end
 
       def login
-        user = User.authenticate_by_email(email: params[:email], password: params[:password])
+        user, identifier_error = resolve_login_user
+        if identifier_error
+          render json: { error: identifier_error }, status: :bad_request
+          return
+        end
 
         unless local_login_permitted_for?(user)
           render json: { error: "Local login is disabled. Please use SSO." }, status: :forbidden
@@ -537,6 +541,30 @@ module Api
       end
 
       private
+
+        # Resolve the sign-in user from exactly one of email or chancen_id,
+        # running the matching timing-safe credential check. Returns
+        # [user_or_nil, error_or_nil]; the error is set only for a malformed
+        # request (neither or both identifiers), never for a failed credential
+        # check — that stays a generic nil user so the response cannot
+        # distinguish an unknown identifier from a wrong password. Legacy
+        # email-only clients keep working unchanged.
+        def resolve_login_user
+          email = params[:email].presence
+          chancen_id = params[:chancen_id].presence
+
+          if email.present? == chancen_id.present?
+            return [ nil, "Provide exactly one of email or chancen_id" ]
+          end
+
+          user = if chancen_id
+            User.authenticate_by_chancen_id(chancen_id: chancen_id, password: params[:password])
+          else
+            User.authenticate_by_email(email: email, password: params[:password])
+          end
+
+          [ user, nil ]
+        end
 
         # Mirrors SessionsController#create: with SSO-only mode on, the only
         # local sign-in allowed is a super admin using the emergency override.
