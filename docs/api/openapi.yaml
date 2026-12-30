@@ -5365,9 +5365,11 @@ paths:
         required: true
   "/api/v1/auth/login":
     post:
-      summary: Log in with email and password
+      summary: Log in with email or Chancen ID and password
       tags:
       - Auth
+      description: Send exactly one of email or chancen_id. Both identifiers use the
+        same password, MFA and device checks.
       parameters: []
       responses:
         '200':
@@ -5406,6 +5408,13 @@ paths:
                         - intro
                       ai_enabled:
                         type: boolean
+        '400':
+          description: neither or both of email and chancen_id were sent, or device
+            information is missing
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ErrorResponse"
         '401':
           description: invalid credentials, MFA required, or account deactivated
           content:
@@ -5428,6 +5437,11 @@ paths:
                 email:
                   type: string
                   format: email
+                  description: Required unless chancen_id is sent
+                chancen_id:
+                  type: string
+                  description: Chancen ID linked to the account. Required unless email
+                    is sent. Case and surrounding whitespace are ignored.
                 password:
                   type: string
                 otp_code:
@@ -5454,9 +5468,13 @@ paths:
                   - os_version
                   - app_version
               required:
-              - email
               - password
               - device
+              oneOf:
+              - required:
+                - email
+              - required:
+                - chancen_id
         required: true
   "/api/v1/auth/sso_providers":
     get:

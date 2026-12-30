@@ -260,10 +260,12 @@ class AuthProvider with ChangeNotifier {
   }
 
   Future<bool> login({
-    required String email,
+    required String identifier,
     required String password,
     String? otpCode,
   }) async {
+    final method =
+        AuthService.isEmailIdentifier(identifier) ? 'email' : 'chancen_id';
     _errorMessage = null;
     _mfaRequired = false;
     _isLoading = true;
@@ -276,7 +278,7 @@ class AuthProvider with ChangeNotifier {
     try {
       final deviceInfo = await _deviceService.getDeviceInfo();
       final result = await _authService.login(
-        email: email,
+        identifier: identifier,
         password: password,
         deviceInfo: deviceInfo,
         otpCode: otpCode,
@@ -294,7 +296,7 @@ class AuthProvider with ChangeNotifier {
         if (user != null) {
           AnalyticsService.instance.identify(user);
           AnalyticsService.instance.capture('login_completed', {
-            'method': 'email',
+            'method': method,
           });
         }
         _mfaRequired = false;
@@ -342,7 +344,7 @@ class AuthProvider with ChangeNotifier {
             (otpCode == null || otpCode.isEmpty);
         if (!initialMfaPrompt) {
           AnalyticsService.instance.capture('login_failed', {
-            'method': 'email',
+            'method': method,
             'mfa_required': _mfaRequired,
             'reason': otpCode != null && otpCode.isNotEmpty
                 ? 'invalid_mfa_code'

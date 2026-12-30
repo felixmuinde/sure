@@ -85,8 +85,12 @@ class AuthService {
     }
   }
 
+  /// Email addresses always contain an `@` and Chancen IDs never do.
+  static bool isEmailIdentifier(String identifier) => identifier.contains('@');
+
+  /// Signs in with [identifier], which is either an email or a Chancen ID.
   Future<Map<String, dynamic>> login({
-    required String email,
+    required String identifier,
     required String password,
     required Map<String, String> deviceInfo,
     String? otpCode,
@@ -95,7 +99,7 @@ class AuthService {
       final url = Uri.parse('${ApiConfig.baseUrl}/api/v1/auth/login');
 
       final body = {
-        'email': email,
+        isEmailIdentifier(identifier) ? 'email' : 'chancen_id': identifier,
         'password': password,
         'device': deviceInfo,
       };

@@ -12,12 +12,24 @@ namespace :chancen_id do
     user = User.find_by(email: email)
     abort "No user with email #{email}" unless user
 
-    binding = ChancenIdBinding.find_or_initialize_by(user: user)
-    binding.chancen_id = cid
-    binding.revoked_at = nil
-    binding.binding_source = "prototype_rake"
-    binding.save!
+    begin
+      ChancenIdBinding.bind!(user: user, chancen_id: cid, source: "prototype_rake")
+    rescue ActiveRecord::RecordInvalid => e
+      abort "Could not bind CID #{cid}: #{e.message}. If another user holds it, run chancen_id:revoke first."
+    end
 
     puts "Bound CID #{cid} to #{email} (user #{user.id})"
+  end
+
+  desc "Revoke the active binding for a Chancen ID: rake 'chancen_id:revoke[CID123]'"
+  task :revoke, [ :chancen_id ] => :environment do |_t, args|
+    cid = ChancenIdBinding.normalize(args[:chancen_id])
+    abort "Usage: rake 'chancen_id:revoke[chancen_id]'" if cid.blank?
+
+    binding = ChancenIdBinding.active.find_by(chancen_id: cid)
+    abort "No active binding for CID #{cid}" unless binding
+
+    binding.revoke!
+    puts "Revoked CID #{cid} from user #{binding.user_id}"
   end
 end

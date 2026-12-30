@@ -43,8 +43,8 @@ class _LoginFormBodyState extends State<LoginFormBody> {
   bool _obscurePassword = true;
   bool _isSignUp = false;
 
-  // Google, Apple and "Continue with email" are equal
-  // first choices; the email form opens from the last one.
+  // Google, Apple and "Continue with email or Chancen ID" are equal
+  // first choices; the credentials form opens from the last one.
   bool _emailChosen = false;
   bool get _showEmailForm => !widget.branded || _emailChosen;
 
@@ -86,7 +86,7 @@ class _LoginFormBodyState extends State<LoginFormBody> {
     final authProvider = Provider.of<AuthProvider>(context, listen: false);
     final hadOtpCode = authProvider.showMfaInput && _otpController.text.isNotEmpty;
     final success = await authProvider.login(
-      email: _emailController.text.trim(),
+      identifier: _emailController.text.trim(),
       password: _passwordController.text,
       otpCode: authProvider.showMfaInput ? _otpController.text.trim() : null,
     );
@@ -265,21 +265,32 @@ class _LoginFormBodyState extends State<LoginFormBody> {
                     const SizedBox(height: 12),
                   ],
 
-                  // Email
+                  // Email, or Chancen ID when signing in. Sign-up needs an email.
                   TextFormField(
+                    key: const ValueKey('login-identifier'),
                     controller: _emailController,
                     focusNode: widget.branded ? null : _emailFocus,
                     keyboardType: TextInputType.emailAddress,
                     autocorrect: false,
                     textInputAction: TextInputAction.next,
-                    decoration: const InputDecoration(
-                      labelText: 'Email',
-                      helperText: 'Use the email address you gave Chancen.',
-                      prefixIcon: Icon(Icons.email_outlined),
+                    decoration: InputDecoration(
+                      labelText: _isSignUp ? 'Email' : 'Email or Chancen ID',
+                      helperText: _isSignUp
+                          ? 'Use the email address you gave Chancen.'
+                          : 'Use the email address you gave Chancen, or your Chancen ID.',
+                      helperMaxLines: 2,
+                      prefixIcon: Icon(_isSignUp
+                          ? Icons.email_outlined
+                          : Icons.person_outlined),
                     ),
                     validator: (v) {
-                      if (v == null || v.isEmpty) return 'Please enter your email';
-                      if (!v.contains('@')) return 'Please enter a valid email';
+                      final value = v?.trim() ?? '';
+                      if (_isSignUp) {
+                        if (value.isEmpty) return 'Please enter your email';
+                        if (!value.contains('@')) return 'Please enter a valid email';
+                      } else if (value.isEmpty) {
+                        return 'Please enter your email or Chancen ID';
+                      }
                       return null;
                     },
                   ),
@@ -452,7 +463,7 @@ class _LoginFormBodyState extends State<LoginFormBody> {
               setState(() => _emailChosen = true);
             },
             icon: const Icon(Icons.mail_outline, size: 20),
-            label: const Text('Continue with email'),
+            label: const Text('Continue with email or Chancen ID'),
             style: OutlinedButton.styleFrom(
               minimumSize: const Size(double.infinity, 50),
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
@@ -460,7 +471,7 @@ class _LoginFormBodyState extends State<LoginFormBody> {
           ),
           const SizedBox(height: 8),
           Text(
-            'Use the email address you gave Chancen.',
+            'Use the email address you gave Chancen, or your Chancen ID.',
             style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colorScheme.onSurfaceVariant),
             textAlign: TextAlign.center,
           ),

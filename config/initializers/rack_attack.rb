@@ -86,7 +86,9 @@ class Rack::Attack
   # same login endpoint, usually as JSON — peek the body the same way so the
   # per-identifier throttle isn't bypassed. The strip/upcase MUST match
   # ChancenIdBinding.normalize so the throttle key is the same identity the
-  # lookup resolves; keep them in sync.
+  # lookup resolves; keep them in sync. The JSON body wins over the query string
+  # because Rails params resolve that way; otherwise a decoy ?chancen_id= would
+  # move the attempt onto a different budget.
   json_request_chancen_id = ->(request) do
     next nil unless request.media_type == "application/json" && request.body.respond_to?(:rewind)
 
@@ -99,7 +101,7 @@ class Rack::Attack
   end
 
   credential_guess_chancen_id = ->(request) {
-    cid = request.params["chancen_id"].presence || json_request_chancen_id.call(request)
+    cid = json_request_chancen_id.call(request).presence || request.params["chancen_id"]
     cid.to_s.strip.upcase.presence
   }
 

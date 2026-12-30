@@ -8,6 +8,8 @@ Rails.application.config.filter_parameters += [
   :client_id, :application_id, :consumer_key, :snaptrade_user_id, :snaptrade_user_secret,
   :oauth_access_token, :oauth_refresh_token, :code_verifier, :code_challenge,
   /\Apin\z/i,
+  # Sign-in identifier, filtered for the same reason as :email.
+  :chancen_id,
   # One-time codes that act as credentials: MFA TOTP/backup codes, OAuth and
   # bank authorization codes and the desktop SSO exchange all arrive as
   # "code". Anchored so currency_code, country_code and postal_code stay

@@ -499,6 +499,37 @@ class Api::V1::AuthControllerTest < ActionDispatch::IntegrationTest
     assert_response :unauthorized
   end
 
+  test "login by chancen_id requires a valid MFA code when enabled" do
+    user = users(:family_admin)
+    user.setup_mfa!
+    user.enable_mfa!
+    ChancenIdBinding.create!(user: user, chancen_id: "CID-100")
+    credentials = { chancen_id: "CID-100", password: user_password_test, device: @device_info }
+
+    assert_no_difference("Doorkeeper::AccessToken.count") do
+      post "/api/v1/auth/login", params: credentials
+    end
+    assert_response :unauthorized
+    assert JSON.parse(response.body)["mfa_required"]
+
+    assert_difference("Doorkeeper::AccessToken.count", 1) do
+      post "/api/v1/auth/login", params: credentials.merge(otp_code: ROTP::TOTP.new(user.otp_secret).now)
+    end
+    assert_response :success
+  end
+
+  test "login by chancen_id gives SSO-only, revoked and unknown CIDs the same response" do
+    ChancenIdBinding.create!(user: users(:sso_only), chancen_id: "CID-SSO")
+    ChancenIdBinding.create!(user: users(:family_admin), chancen_id: "CID-REVOKED", revoked_at: Time.current)
+
+    %w[CID-SSO CID-REVOKED CID-UNKNOWN].each do |cid|
+      post "/api/v1/auth/login", params: { chancen_id: cid, password: user_password_test, device: @device_info }
+
+      assert_response :unauthorized
+      assert_equal({ "error" => "Invalid Chancen ID or password" }, JSON.parse(response.body), cid)
+    end
+  end
+
   test "login requires exactly one of email or chancen_id" do
     user = users(:family_admin)
     ChancenIdBinding.create!(user: user, chancen_id: "CID-100")

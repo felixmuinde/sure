@@ -80,14 +80,21 @@ RSpec.describe 'API V1 Auth', type: :request do
   end
 
   path '/api/v1/auth/login' do
-    post 'Log in with email and password' do
+    post 'Log in with email or Chancen ID and password' do
       tags 'Auth'
       consumes 'application/json'
       produces 'application/json'
+      description 'Send exactly one of email or chancen_id. Both identifiers use the same password, ' \
+                  'MFA and device checks.'
       parameter name: :body, in: :body, required: true, schema: {
         type: :object,
         properties: {
-          email: { type: :string, format: :email },
+          email: { type: :string, format: :email, description: 'Required unless chancen_id is sent' },
+          chancen_id: {
+            type: :string,
+            description: 'Chancen ID linked to the account. Required unless email is sent. ' \
+                         'Case and surrounding whitespace are ignored.'
+          },
           password: { type: :string },
           otp_code: { type: :string, nullable: true, description: 'TOTP code if MFA is enabled' },
           device: {
@@ -102,7 +109,11 @@ RSpec.describe 'API V1 Auth', type: :request do
             required: %w[device_id device_name device_type os_version app_version]
           }
         },
-        required: %w[email password device]
+        required: %w[password device],
+        oneOf: [
+          { required: %w[email] },
+          { required: %w[chancen_id] }
+        ]
       }
 
       response '200', 'login successful' do
@@ -125,6 +136,11 @@ RSpec.describe 'API V1 Auth', type: :request do
                    }
                  }
                }
+        run_test!
+      end
+
+      response '400', 'neither or both of email and chancen_id were sent, or device information is missing' do
+        schema '$ref' => '#/components/schemas/ErrorResponse'
         run_test!
       end
 

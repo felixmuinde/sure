@@ -36,6 +36,29 @@ void main() {
     expect(result['error'], 'is invalid, try again');
   });
 
+  test('login sends an email identifier as email', () async {
+    final sent = <String, dynamic>{};
+    await _loginWithResponse({'error': 'x'}, statusCode: 401, sentBody: sent);
+
+    expect(sent['email'], 'user@example.test');
+    expect(sent.containsKey('chancen_id'), false);
+  });
+
+  test('login sends a Chancen ID with the MFA code and no email', () async {
+    final sent = <String, dynamic>{};
+    await _loginWithResponse(
+      {'error': 'x'},
+      statusCode: 401,
+      identifier: 'CID-001',
+      otpCode: '123456',
+      sentBody: sent,
+    );
+
+    expect(sent['chancen_id'], 'CID-001');
+    expect(sent['otp_code'], '123456');
+    expect(sent.containsKey('email'), false);
+  });
+
   test('login does not persist tokens when user parsing fails', () async {
     final authService = AuthService();
 
@@ -139,6 +162,9 @@ Future<Map<String, dynamic>> _loginWithResponse(
   Map<String, dynamic> responseBody, {
   int statusCode = 422,
   AuthService? authService,
+  String identifier = 'user@example.test',
+  String? otpCode,
+  Map<String, dynamic>? sentBody,
 }) async {
   final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
   final subscription = server.listen((request) async {
@@ -151,6 +177,9 @@ Future<Map<String, dynamic>> _loginWithResponse(
       return;
     }
 
+    final requestBody = await utf8.decoder.bind(request).join();
+    sentBody?.addAll(jsonDecode(requestBody) as Map<String, dynamic>);
+
     request.response
       ..statusCode = statusCode
       ..headers.contentType = ContentType.json
@@ -161,8 +190,9 @@ Future<Map<String, dynamic>> _loginWithResponse(
   try {
     ApiConfig.setBaseUrl('http://${server.address.host}:${server.port}');
     return await (authService ?? AuthService()).login(
-      email: 'user@example.test',
+      identifier: identifier,
       password: 'password',
+      otpCode: otpCode,
       deviceInfo: const {
         'device_id': 'test-device',
         'device_name': 'Test Device',

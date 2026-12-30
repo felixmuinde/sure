@@ -17,10 +17,14 @@ class ChancenIdBinding < ApplicationRecord
 
   belongs_to :user
 
-  validates :chancen_id, presence: true, uniqueness: true
-  validates :user_id, uniqueness: true
-
   scope :active, -> { where(revoked_at: nil) }
+
+  # Only active bindings are exclusive. Revoked rows stay as an audit trail and
+  # must not block a CID from moving to the right user, or a user from
+  # receiving a corrected CID.
+  validates :chancen_id, presence: true
+  validates :chancen_id, uniqueness: { conditions: -> { active } }, unless: :revoked?
+  validates :user_id, uniqueness: { conditions: -> { active } }, unless: :revoked?
 
   # Single normalization chokepoint. Treat the CID as an opaque string to
   # preserve leading zeros; strip surrounding whitespace and upcase so trivially
@@ -42,5 +46,28 @@ class ChancenIdBinding < ApplicationRecord
     return nil unless normalized
 
     active.find_by(chancen_id: normalized)&.user
+  end
+
+  # Bind a CID to a user, revoking the user's previous binding if it differs.
+  # Raises ActiveRecord::RecordInvalid when the CID is active on another user:
+  # moving it requires revoking that binding first, so it can't happen silently.
+  def self.bind!(user:, chancen_id:, source:)
+    normalized = normalize(chancen_id)
+
+    transaction do
+      current = active.find_by(user: user)
+      next current if current && current.chancen_id == normalized
+
+      current&.revoke!
+      create!(user: user, chancen_id: normalized, binding_source: source)
+    end
+  end
+
+  def revoked?
+    revoked_at.present?
+  end
+
+  def revoke!
+    update!(revoked_at: Time.current) unless revoked?
   end
 end

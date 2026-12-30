@@ -37,7 +37,7 @@ class RackAttackTest < ActionDispatch::IntegrationTest
       mfa/verify/ip mfa/verify/user
       password_resets/ip password_resets/email
       oidc_account_link/ip oidc_account_link/email
-      api_login/ip api_login/email
+      api_login/ip api_login/email api_login/chancen_id
       api_sso_link/ip api_sso_link/email
       password_change/ip password_change/user
     ].each do |name|
@@ -114,6 +114,23 @@ class RackAttackTest < ActionDispatch::IntegrationTest
 
     malformed_request = throttle_request("/api/v1/auth/login", method: "POST", json_body_raw: "not json")
     assert_nil api_login_email_block.call(malformed_request)
+  end
+
+  test "api login chancen_id throttle uses the same normalized CID as sign-in" do
+    block = Rack::Attack.throttles["api_login/chancen_id"].block
+
+    json_request = throttle_request("/api/v1/auth/login", method: "POST", json_body: { chancen_id: " cid-100 " })
+    assert_equal ChancenIdBinding.normalize(" cid-100 "), block.call(json_request)
+    assert_equal({ "chancen_id" => " cid-100 " }, JSON.parse(json_request.body.read))
+
+    form_request = throttle_request("/api/v1/auth/login", method: "POST", params: { "chancen_id" => "cid-100" })
+    assert_equal "CID-100", block.call(form_request)
+
+    decoy_request = throttle_request("/api/v1/auth/login?chancen_id=decoy", method: "POST", json_body: { chancen_id: "CID-100" })
+    assert_equal "CID-100", block.call(decoy_request)
+
+    assert_nil block.call(throttle_request("/api/v1/auth/login", method: "POST", json_body: { email: "user@example.com" }))
+    assert_nil block.call(throttle_request("/sessions", method: "POST", json_body: { chancen_id: "CID-100" }))
   end
 
   test "password change throttles discriminate by ip and signed-in user, and ignore unrelated requests" do

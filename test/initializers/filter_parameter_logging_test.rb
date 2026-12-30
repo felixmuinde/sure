@@ -23,6 +23,10 @@ class FilterParameterLoggingTest < ActiveSupport::TestCase
     assert_equal "[FILTERED]", filtered.dig(:simplefin_item, :access_url)
   end
 
+  test "filters the Chancen ID used to sign in" do
+    assert_equal "[FILTERED]", @filter.filter(chancen_id: "CID-100")[:chancen_id]
+  end
+
   test "keeps descriptive codes readable" do
     filtered = @filter.filter(currency_code: "EUR", country_code: "DE", postal_code: "10115")
 
