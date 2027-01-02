@@ -58,6 +58,90 @@
   "loginSignIn": "Sign in",
   "@loginSignIn": { "description": "Primary sign-in button label." },
 
+  "loginForgotPassword": "Forgot password?",
+  "@loginForgotPassword": { "description": "Login screen link to the password reset request." },
+
+  "forgotPasswordTitle": "Reset password",
+  "@forgotPasswordTitle": { "description": "Title of the screen that requests a password reset email." },
+
+  "forgotPasswordInstructions": "Enter your account's email address and we'll send you a reset link.",
+  "@forgotPasswordInstructions": { "description": "Instructions on the password reset request screen." },
+
+  "forgotPasswordSendLink": "Send reset link",
+  "@forgotPasswordSendLink": { "description": "Button that requests a password reset email." },
+
+  "forgotPasswordSentTitle": "Check your inbox",
+  "@forgotPasswordSentTitle": { "description": "Heading after a password reset request." },
+
+  "forgotPasswordSentMessage": "If an account exists for that email, you'll receive a reset link shortly. Open it on this device.",
+  "@forgotPasswordSentMessage": { "description": "Shown after a reset request. Must not reveal whether the account exists." },
+
+  "forgotPasswordBackToSignIn": "Back to sign in",
+  "@forgotPasswordBackToSignIn": { "description": "Button that returns to the login screen." },
+
+  "resetPasswordTitle": "Set a new password",
+  "@resetPasswordTitle": { "description": "Title of the screen that sets a new password." },
+
+  "resetPasswordNewLabel": "New password",
+  "@resetPasswordNewLabel": { "description": "New password field label." },
+
+  "resetPasswordConfirmLabel": "Confirm new password",
+  "@resetPasswordConfirmLabel": { "description": "Password confirmation field label." },
+
+  "resetPasswordShow": "Show password",
+  "@resetPasswordShow": { "description": "Tooltip of the button that reveals the password." },
+
+  "resetPasswordHide": "Hide password",
+  "@resetPasswordHide": { "description": "Tooltip of the button that hides the password." },
+
+  "resetPasswordRuleLength": "At least 8 characters",
+  "@resetPasswordRuleLength": { "description": "Password checklist: minimum length." },
+
+  "resetPasswordRuleCase": "Upper and lowercase letters",
+  "@resetPasswordRuleCase": { "description": "Password checklist: letter case." },
+
+  "resetPasswordRuleNumber": "A number (0-9)",
+  "@resetPasswordRuleNumber": { "description": "Password checklist: number." },
+
+  "resetPasswordRuleSpecial": "A special character (!, @, #, $, %, etc.)",
+  "@resetPasswordRuleSpecial": { "description": "Password checklist: special character." },
+
+  "resetPasswordRequirementsUnmet": "Password doesn't meet all the requirements",
+  "@resetPasswordRequirementsUnmet": { "description": "Validation error when the new password misses a checklist rule." },
+
+  "resetPasswordTooLong": "Password is too long",
+  "@resetPasswordTooLong": { "description": "Validation error when the new password is over the maximum length." },
+
+  "resetPasswordMismatch": "Passwords don't match",
+  "@resetPasswordMismatch": { "description": "Validation error when the confirmation differs." },
+
+  "resetPasswordSubmit": "Update password",
+  "@resetPasswordSubmit": { "description": "Button that saves the new password." },
+
+  "resetPasswordSuccess": "Password updated. Please sign in.",
+  "@resetPasswordSuccess": { "description": "Confirmation after the password was changed." },
+
+  "passwordResetDisabledError": "Password reset isn't available on this server.",
+  "@passwordResetDisabledError": { "description": "The server has password features turned off." },
+
+  "passwordResetUnsupportedError": "This server doesn't support password reset in the app yet. Use the web app instead.",
+  "@passwordResetUnsupportedError": { "description": "The server is too old for password reset in the app." },
+
+  "passwordResetRejectedError": "The server didn't accept this password. Try a different one.",
+  "@passwordResetRejectedError": { "description": "The server didn't accept the new password." },
+
+  "passwordResetInvalidLinkError": "This reset link is invalid or has expired. Request a new one from the sign-in screen.",
+  "@passwordResetInvalidLinkError": { "description": "The reset link is invalid, used or expired." },
+
+  "passwordResetRateLimitedError": "Too many attempts. Wait a minute and try again.",
+  "@passwordResetRateLimitedError": { "description": "Too many password reset requests." },
+
+  "passwordResetNetworkError": "Couldn't reach your server. Check your connection and try again.",
+  "@passwordResetNetworkError": { "description": "The server can't be reached." },
+
+  "passwordResetGenericError": "Something went wrong. Please try again.",
+  "@passwordResetGenericError": { "description": "Fallback error for password reset." },
+
   "loginSignInWithGoogle": "Sign in with Google",
   "@loginSignInWithGoogle": { "description": "Google SSO button label." },
 

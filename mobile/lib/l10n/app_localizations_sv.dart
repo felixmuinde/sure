@@ -68,6 +68,100 @@ class AppLocalizationsSv extends AppLocalizations {
   String get loginSignIn => 'Logga in';
 
   @override
+  String get loginForgotPassword => 'Glömt lösenordet?';
+
+  @override
+  String get forgotPasswordTitle => 'Återställ lösenord';
+
+  @override
+  String get forgotPasswordInstructions =>
+      'Ange e-postadressen för ditt användarkonto så skickar vi en återställningslänk.';
+
+  @override
+  String get forgotPasswordSendLink => 'Skicka återställningslänk';
+
+  @override
+  String get forgotPasswordSentTitle => 'Kolla din inkorg';
+
+  @override
+  String get forgotPasswordSentMessage =>
+      'Om det finns ett användarkonto med den e-postadressen får du snart en återställningslänk. Öppna den på den här enheten.';
+
+  @override
+  String get forgotPasswordBackToSignIn => 'Tillbaka till inloggningen';
+
+  @override
+  String get resetPasswordTitle => 'Välj ett nytt lösenord';
+
+  @override
+  String get resetPasswordNewLabel => 'Nytt lösenord';
+
+  @override
+  String get resetPasswordConfirmLabel => 'Bekräfta nytt lösenord';
+
+  @override
+  String get resetPasswordShow => 'Visa lösenord';
+
+  @override
+  String get resetPasswordHide => 'Dölj lösenord';
+
+  @override
+  String get resetPasswordRuleLength => 'Minst 8 tecken';
+
+  @override
+  String get resetPasswordRuleCase => 'Stora och små bokstäver';
+
+  @override
+  String get resetPasswordRuleNumber => 'En siffra (0-9)';
+
+  @override
+  String get resetPasswordRuleSpecial =>
+      'Ett specialtecken (!, @, #, \$, % osv.)';
+
+  @override
+  String get resetPasswordRequirementsUnmet =>
+      'Lösenordet uppfyller inte alla krav';
+
+  @override
+  String get resetPasswordTooLong => 'Lösenordet är för långt';
+
+  @override
+  String get resetPasswordMismatch => 'Lösenorden stämmer inte överens';
+
+  @override
+  String get resetPasswordSubmit => 'Uppdatera lösenord';
+
+  @override
+  String get resetPasswordSuccess => 'Lösenordet har uppdaterats. Logga in.';
+
+  @override
+  String get passwordResetDisabledError =>
+      'Lösenordsåterställning är inte tillgänglig på den här servern.';
+
+  @override
+  String get passwordResetUnsupportedError =>
+      'Den här servern har inte stöd för lösenordsåterställning i appen än. Använd webbappen i stället.';
+
+  @override
+  String get passwordResetRejectedError =>
+      'Servern godkände inte lösenordet. Prova ett annat.';
+
+  @override
+  String get passwordResetInvalidLinkError =>
+      'Återställningslänken är ogiltig eller har gått ut. Begär en ny från inloggningen.';
+
+  @override
+  String get passwordResetRateLimitedError =>
+      'För många försök. Vänta en minut och försök igen.';
+
+  @override
+  String get passwordResetNetworkError =>
+      'Det gick inte att nå din server. Kontrollera anslutningen och försök igen.';
+
+  @override
+  String get passwordResetGenericError => 'Något gick fel. Försök igen.';
+
+  @override
   String get loginSignInWithGoogle => 'Logga in med Google';
 
   @override

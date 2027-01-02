@@ -20,6 +20,7 @@ import 'screens/sso_onboarding_screen.dart';
 import 'services/api_config.dart';
 import 'services/connectivity_service.dart';
 import 'services/log_service.dart';
+import 'services/password_reset_link_handler.dart';
 import 'services/preferences_service.dart';
 import 'services/telemetry_service.dart';
 import 'theme/sure_theme.dart';
@@ -144,6 +145,7 @@ class _AppWrapperState extends State<AppWrapper> with WidgetsBindingObserver {
   bool _isLocked = false;
   late final AppLinks _appLinks;
   StreamSubscription<Uri>? _linkSubscription;
+  final _passwordResetLinks = PasswordResetLinkHandler();
 
   final _upgrader = Upgrader(
     durationUntilAlertAgain: const Duration(days: 7),
@@ -203,7 +205,7 @@ class _AppWrapperState extends State<AppWrapper> with WidgetsBindingObserver {
         TelemetryService.instance.addBreadcrumb(
           'deep_links',
           'initial_link_received',
-          data: {'recognized': _isSsoCallback(uri)},
+          data: {'recognized': _isRecognizedLink(uri)},
         );
         _handleDeepLink(uri);
       }
@@ -237,18 +239,22 @@ class _AppWrapperState extends State<AppWrapper> with WidgetsBindingObserver {
   }
 
   void _handleDeepLink(Uri uri) {
-    final isSsoCallback = _isSsoCallback(uri);
     TelemetryService.instance.addBreadcrumb(
       'deep_links',
       'link_received',
-      data: {'recognized': isSsoCallback},
+      data: {'recognized': _isRecognizedLink(uri)},
     );
 
-    if (isSsoCallback) {
+    if (_isSsoCallback(uri)) {
       final authProvider = Provider.of<AuthProvider>(context, listen: false);
       authProvider.handleSsoCallback(uri);
+    } else if (PasswordResetLinkHandler.matches(uri) && mounted) {
+      _passwordResetLinks.open(Navigator.of(context), uri);
     }
   }
+
+  bool _isRecognizedLink(Uri uri) =>
+      _isSsoCallback(uri) || PasswordResetLinkHandler.matches(uri);
 
   bool _isSsoCallback(Uri uri) =>
       uri.scheme == 'sureapp' && uri.host == 'oauth';

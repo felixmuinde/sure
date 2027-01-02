@@ -68,6 +68,102 @@ class AppLocalizationsFr extends AppLocalizations {
   String get loginSignIn => 'Se connecter';
 
   @override
+  String get loginForgotPassword => 'Mot de passe oublié ?';
+
+  @override
+  String get forgotPasswordTitle => 'Réinitialiser le mot de passe';
+
+  @override
+  String get forgotPasswordInstructions =>
+      'Saisissez l\'adresse e-mail de votre compte et nous vous enverrons un lien de réinitialisation.';
+
+  @override
+  String get forgotPasswordSendLink => 'Envoyer le lien';
+
+  @override
+  String get forgotPasswordSentTitle => 'Consultez votre boîte de réception';
+
+  @override
+  String get forgotPasswordSentMessage =>
+      'Si un compte existe pour cette adresse, vous recevrez bientôt un lien de réinitialisation. Ouvrez-le sur cet appareil.';
+
+  @override
+  String get forgotPasswordBackToSignIn => 'Retour à la connexion';
+
+  @override
+  String get resetPasswordTitle => 'Définir un nouveau mot de passe';
+
+  @override
+  String get resetPasswordNewLabel => 'Nouveau mot de passe';
+
+  @override
+  String get resetPasswordConfirmLabel => 'Confirmer le nouveau mot de passe';
+
+  @override
+  String get resetPasswordShow => 'Afficher le mot de passe';
+
+  @override
+  String get resetPasswordHide => 'Masquer le mot de passe';
+
+  @override
+  String get resetPasswordRuleLength => 'Au moins 8 caractères';
+
+  @override
+  String get resetPasswordRuleCase => 'Lettres majuscules et minuscules';
+
+  @override
+  String get resetPasswordRuleNumber => 'Un chiffre (0-9)';
+
+  @override
+  String get resetPasswordRuleSpecial =>
+      'Un caractère spécial (!, @, #, \$, %, etc.)';
+
+  @override
+  String get resetPasswordRequirementsUnmet =>
+      'Le mot de passe ne respecte pas toutes les exigences';
+
+  @override
+  String get resetPasswordTooLong => 'Le mot de passe est trop long';
+
+  @override
+  String get resetPasswordMismatch => 'Les mots de passe ne correspondent pas';
+
+  @override
+  String get resetPasswordSubmit => 'Mettre à jour le mot de passe';
+
+  @override
+  String get resetPasswordSuccess =>
+      'Mot de passe mis à jour. Veuillez vous connecter.';
+
+  @override
+  String get passwordResetDisabledError =>
+      'La réinitialisation du mot de passe n\'est pas disponible sur ce serveur.';
+
+  @override
+  String get passwordResetUnsupportedError =>
+      'Ce serveur ne prend pas encore en charge la réinitialisation dans l\'application. Utilisez l\'application web.';
+
+  @override
+  String get passwordResetRejectedError =>
+      'Le serveur a refusé ce mot de passe. Essayez-en un autre.';
+
+  @override
+  String get passwordResetInvalidLinkError =>
+      'Ce lien n\'est pas valide ou a expiré. Demandez-en un nouveau depuis l\'écran de connexion.';
+
+  @override
+  String get passwordResetRateLimitedError =>
+      'Trop de tentatives. Patientez une minute, puis réessayez.';
+
+  @override
+  String get passwordResetNetworkError =>
+      'Impossible de joindre votre serveur. Vérifiez votre connexion et réessayez.';
+
+  @override
+  String get passwordResetGenericError =>
+      'Une erreur s\'est produite. Veuillez réessayer.';
+
+  @override
   String get loginSignInWithGoogle => 'Se connecter avec Google';
 
   @override
@@ -1438,4 +1534,61 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get transactionsListSplitStatusUnknown =>
       'Impossible de vérifier si cette transaction est fractionnée. Réessayez.';
+
+  @override
+  String get accountTypeDepository => 'Bank Account';
+
+  @override
+  String get accountTypeCreditCard => 'Credit Card';
+
+  @override
+  String get accountTypeInvestment => 'Investment';
+
+  @override
+  String get accountTypeLoan => 'Loan';
+
+  @override
+  String get accountTypeProperty => 'Property';
+
+  @override
+  String get accountTypeVehicle => 'Vehicle';
+
+  @override
+  String get accountTypeCrypto => 'Crypto';
+
+  @override
+  String get accountTypeOtherAsset => 'Other Asset';
+
+  @override
+  String get accountTypeOtherLiability => 'Other Liability';
+
+  @override
+  String get netWorthTitle => 'Net Worth';
+
+  @override
+  String get netWorthOutdated => 'Outdated';
+
+  @override
+  String get netWorthAssets => 'Assets';
+
+  @override
+  String get netWorthLiabilities => 'Liabilities';
+
+  @override
+  String get syncStatusPending => 'Pending';
+
+  @override
+  String get syncStatusPendingSemantics => 'Transaction pending sync';
+
+  @override
+  String get syncStatusDeleting => 'Deleting';
+
+  @override
+  String get syncStatusDeletingSemantics => 'Transaction pending deletion';
+
+  @override
+  String get syncStatusFailed => 'Failed';
+
+  @override
+  String get syncStatusFailedSemantics => 'Sync failed';
 }

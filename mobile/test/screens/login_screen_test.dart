@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 import 'package:sure_mobile/l10n/app_localizations.dart';
 import 'package:sure_mobile/models/sso_provider.dart';
 import 'package:sure_mobile/providers/auth_provider.dart';
+import 'package:sure_mobile/screens/forgot_password_screen.dart';
 import 'package:sure_mobile/screens/login_screen.dart';
 import 'package:sure_mobile/theme/sure_theme.dart';
 
@@ -74,5 +75,26 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Sign in with Google'), findsOneWidget);
+  });
+
+  testWidgets('opens password reset with the typed email', (tester) async {
+    await pumpLogin(tester, const []);
+    await tester.pumpAndSettle();
+
+    Future<String> openedEmail() async {
+      await tester.tap(find.text('Forgot password?'));
+      await tester.pumpAndSettle();
+      final screen = tester
+          .widget<ForgotPasswordScreen>(find.byType(ForgotPasswordScreen));
+      tester.state<NavigatorState>(find.byType(Navigator)).pop();
+      await tester.pumpAndSettle();
+      return screen.initialEmail;
+    }
+
+    expect(await openedEmail(), '', reason: 'the placeholder is not an email');
+
+    await tester.enterText(
+        find.byType(TextFormField).first, 'user@example.test');
+    expect(await openedEmail(), 'user@example.test');
   });
 }

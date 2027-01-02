@@ -214,6 +214,174 @@ abstract class AppLocalizations {
   /// **'Sign in'**
   String get loginSignIn;
 
+  /// Login screen link to the password reset request.
+  ///
+  /// In en, this message translates to:
+  /// **'Forgot password?'**
+  String get loginForgotPassword;
+
+  /// Title of the screen that requests a password reset email.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset password'**
+  String get forgotPasswordTitle;
+
+  /// Instructions on the password reset request screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your account\'s email address and we\'ll send you a reset link.'**
+  String get forgotPasswordInstructions;
+
+  /// Button that requests a password reset email.
+  ///
+  /// In en, this message translates to:
+  /// **'Send reset link'**
+  String get forgotPasswordSendLink;
+
+  /// Heading after a password reset request.
+  ///
+  /// In en, this message translates to:
+  /// **'Check your inbox'**
+  String get forgotPasswordSentTitle;
+
+  /// Shown after a reset request. Must not reveal whether the account exists.
+  ///
+  /// In en, this message translates to:
+  /// **'If an account exists for that email, you\'ll receive a reset link shortly. Open it on this device.'**
+  String get forgotPasswordSentMessage;
+
+  /// Button that returns to the login screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to sign in'**
+  String get forgotPasswordBackToSignIn;
+
+  /// Title of the screen that sets a new password.
+  ///
+  /// In en, this message translates to:
+  /// **'Set a new password'**
+  String get resetPasswordTitle;
+
+  /// New password field label.
+  ///
+  /// In en, this message translates to:
+  /// **'New password'**
+  String get resetPasswordNewLabel;
+
+  /// Password confirmation field label.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm new password'**
+  String get resetPasswordConfirmLabel;
+
+  /// Tooltip of the button that reveals the password.
+  ///
+  /// In en, this message translates to:
+  /// **'Show password'**
+  String get resetPasswordShow;
+
+  /// Tooltip of the button that hides the password.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide password'**
+  String get resetPasswordHide;
+
+  /// Password checklist: minimum length.
+  ///
+  /// In en, this message translates to:
+  /// **'At least 8 characters'**
+  String get resetPasswordRuleLength;
+
+  /// Password checklist: letter case.
+  ///
+  /// In en, this message translates to:
+  /// **'Upper and lowercase letters'**
+  String get resetPasswordRuleCase;
+
+  /// Password checklist: number.
+  ///
+  /// In en, this message translates to:
+  /// **'A number (0-9)'**
+  String get resetPasswordRuleNumber;
+
+  /// Password checklist: special character.
+  ///
+  /// In en, this message translates to:
+  /// **'A special character (!, @, #, \$, %, etc.)'**
+  String get resetPasswordRuleSpecial;
+
+  /// Validation error when the new password misses a checklist rule.
+  ///
+  /// In en, this message translates to:
+  /// **'Password doesn\'t meet all the requirements'**
+  String get resetPasswordRequirementsUnmet;
+
+  /// Validation error when the new password is over the maximum length.
+  ///
+  /// In en, this message translates to:
+  /// **'Password is too long'**
+  String get resetPasswordTooLong;
+
+  /// Validation error when the confirmation differs.
+  ///
+  /// In en, this message translates to:
+  /// **'Passwords don\'t match'**
+  String get resetPasswordMismatch;
+
+  /// Button that saves the new password.
+  ///
+  /// In en, this message translates to:
+  /// **'Update password'**
+  String get resetPasswordSubmit;
+
+  /// Confirmation after the password was changed.
+  ///
+  /// In en, this message translates to:
+  /// **'Password updated. Please sign in.'**
+  String get resetPasswordSuccess;
+
+  /// The server has password features turned off.
+  ///
+  /// In en, this message translates to:
+  /// **'Password reset isn\'t available on this server.'**
+  String get passwordResetDisabledError;
+
+  /// The server is too old for password reset in the app.
+  ///
+  /// In en, this message translates to:
+  /// **'This server doesn\'t support password reset in the app yet. Use the web app instead.'**
+  String get passwordResetUnsupportedError;
+
+  /// The server didn't accept the new password.
+  ///
+  /// In en, this message translates to:
+  /// **'The server didn\'t accept this password. Try a different one.'**
+  String get passwordResetRejectedError;
+
+  /// The reset link is invalid, used or expired.
+  ///
+  /// In en, this message translates to:
+  /// **'This reset link is invalid or has expired. Request a new one from the sign-in screen.'**
+  String get passwordResetInvalidLinkError;
+
+  /// Too many password reset requests.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many attempts. Wait a minute and try again.'**
+  String get passwordResetRateLimitedError;
+
+  /// The server can't be reached.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t reach your server. Check your connection and try again.'**
+  String get passwordResetNetworkError;
+
+  /// Fallback error for password reset.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong. Please try again.'**
+  String get passwordResetGenericError;
+
   /// Google SSO button label.
   ///
   /// In en, this message translates to:

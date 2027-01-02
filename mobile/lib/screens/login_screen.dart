@@ -9,6 +9,7 @@ import '../services/api_config.dart';
 import '../widgets/sure_button.dart';
 import '../widgets/sure_logo.dart';
 import 'backend_config_screen.dart';
+import 'forgot_password_screen.dart';
 import '../l10n/app_localizations.dart';
 
 class LoginScreen extends StatefulWidget {
@@ -98,6 +99,17 @@ class _LoginScreenState extends State<LoginScreen> {
     _emailFocus.dispose();
     _passwordFocus.dispose();
     super.dispose();
+  }
+
+  void _openForgotPassword() {
+    final email = _emailController.text.trim();
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => ForgotPasswordScreen(
+          initialEmail: email == _emailPlaceholder ? '' : email,
+        ),
+      ),
+    );
   }
 
   Future<void> _openSignUpPage() async {
@@ -306,6 +318,13 @@ class _LoginScreenState extends State<LoginScreen> {
                               },
                               onFieldSubmitted:
                                   showOtp ? null : (_) => _handleLogin(),
+                            ),
+                            Align(
+                              alignment: AlignmentDirectional.centerEnd,
+                              child: TextButton(
+                                onPressed: _openForgotPassword,
+                                child: Text(l.loginForgotPassword),
+                              ),
                             ),
 
                             // OTP Field (shown when MFA is required)

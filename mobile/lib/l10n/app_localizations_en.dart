@@ -67,6 +67,101 @@ class AppLocalizationsEn extends AppLocalizations {
   String get loginSignIn => 'Sign in';
 
   @override
+  String get loginForgotPassword => 'Forgot password?';
+
+  @override
+  String get forgotPasswordTitle => 'Reset password';
+
+  @override
+  String get forgotPasswordInstructions =>
+      'Enter your account\'s email address and we\'ll send you a reset link.';
+
+  @override
+  String get forgotPasswordSendLink => 'Send reset link';
+
+  @override
+  String get forgotPasswordSentTitle => 'Check your inbox';
+
+  @override
+  String get forgotPasswordSentMessage =>
+      'If an account exists for that email, you\'ll receive a reset link shortly. Open it on this device.';
+
+  @override
+  String get forgotPasswordBackToSignIn => 'Back to sign in';
+
+  @override
+  String get resetPasswordTitle => 'Set a new password';
+
+  @override
+  String get resetPasswordNewLabel => 'New password';
+
+  @override
+  String get resetPasswordConfirmLabel => 'Confirm new password';
+
+  @override
+  String get resetPasswordShow => 'Show password';
+
+  @override
+  String get resetPasswordHide => 'Hide password';
+
+  @override
+  String get resetPasswordRuleLength => 'At least 8 characters';
+
+  @override
+  String get resetPasswordRuleCase => 'Upper and lowercase letters';
+
+  @override
+  String get resetPasswordRuleNumber => 'A number (0-9)';
+
+  @override
+  String get resetPasswordRuleSpecial =>
+      'A special character (!, @, #, \$, %, etc.)';
+
+  @override
+  String get resetPasswordRequirementsUnmet =>
+      'Password doesn\'t meet all the requirements';
+
+  @override
+  String get resetPasswordTooLong => 'Password is too long';
+
+  @override
+  String get resetPasswordMismatch => 'Passwords don\'t match';
+
+  @override
+  String get resetPasswordSubmit => 'Update password';
+
+  @override
+  String get resetPasswordSuccess => 'Password updated. Please sign in.';
+
+  @override
+  String get passwordResetDisabledError =>
+      'Password reset isn\'t available on this server.';
+
+  @override
+  String get passwordResetUnsupportedError =>
+      'This server doesn\'t support password reset in the app yet. Use the web app instead.';
+
+  @override
+  String get passwordResetRejectedError =>
+      'The server didn\'t accept this password. Try a different one.';
+
+  @override
+  String get passwordResetInvalidLinkError =>
+      'This reset link is invalid or has expired. Request a new one from the sign-in screen.';
+
+  @override
+  String get passwordResetRateLimitedError =>
+      'Too many attempts. Wait a minute and try again.';
+
+  @override
+  String get passwordResetNetworkError =>
+      'Couldn\'t reach your server. Check your connection and try again.';
+
+  @override
+  String get passwordResetGenericError =>
+      'Something went wrong. Please try again.';
+
+  @override
   String get loginSignInWithGoogle => 'Sign in with Google';
 
   @override
