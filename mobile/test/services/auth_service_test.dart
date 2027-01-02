@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:sure_mobile/models/password_reset_failure.dart';
 import 'package:sure_mobile/services/api_config.dart';
 import 'package:sure_mobile/services/auth_service.dart';
 
@@ -108,6 +109,93 @@ void main() {
 
     expect(providers, isNull);
   });
+
+  test('password reset calls send the documented requests', () async {
+    final requests = <(String, String, Object?)>[];
+    final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+    addTearDown(() => server.close(force: true));
+    server.listen((request) async {
+      final body = jsonDecode(await utf8.decodeStream(request));
+      requests.add((request.method, request.uri.path, body));
+      await request.response.close();
+    });
+    ApiConfig.setBaseUrl('http://${server.address.host}:${server.port}');
+
+    expect(
+      await AuthService().requestPasswordReset(email: 'user@example.test'),
+      isNull,
+    );
+    expect(await _resetPassword(), isNull);
+
+    expect(requests.map((r) => (r.$1, r.$2)), [
+      ('POST', '/api/v1/auth/password_reset'),
+      ('PATCH', '/api/v1/auth/password_reset'),
+    ]);
+    expect(requests.first.$3, {'email': 'user@example.test'});
+    expect(requests.last.$3, {
+      'token': 'reset-token',
+      'password': 'NewSecure1!',
+      'password_confirmation': 'NewSecure1!',
+    });
+  });
+
+  test('password reset calls map error responses to a failure', () async {
+    final cases = <(int, Map<String, dynamic>, PasswordResetFailure)>[
+      (403, {'error': 'x'}, PasswordResetFailure.disabled),
+      (404, {'error': 'x'}, PasswordResetFailure.unsupported),
+      (
+        422,
+        {
+          'error': 'Password is invalid',
+          'errors': ['Password is too short'],
+        },
+        PasswordResetFailure.passwordRejected,
+      ),
+      (422, {'error': 'x'}, PasswordResetFailure.invalidLink),
+      (429, {'error': 'x'}, PasswordResetFailure.rateLimited),
+      (500, {'error': 'x'}, PasswordResetFailure.generic),
+    ];
+
+    for (final (status, body, failure) in cases) {
+      final result = await _withServer(
+        '/api/v1/auth/password_reset',
+        status,
+        body,
+        _resetPassword,
+      );
+      expect(result, failure, reason: '$status $body');
+    }
+  });
+
+  test('password reset calls report an unreachable server', () async {
+    final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+    ApiConfig.setBaseUrl('http://${server.address.host}:${server.port}');
+    await server.close(force: true);
+
+    expect(await _resetPassword(), PasswordResetFailure.network);
+  });
+
+  test('password reset calls treat an unreadable error as generic', () async {
+    final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+    addTearDown(() => server.close(force: true));
+    server.listen((request) async {
+      request.response
+        ..statusCode = 422
+        ..write('<html>Error</html>');
+      await request.response.close();
+    });
+    ApiConfig.setBaseUrl('http://${server.address.host}:${server.port}');
+
+    expect(await _resetPassword(), PasswordResetFailure.generic);
+  });
+}
+
+Future<PasswordResetFailure?> _resetPassword() {
+  return AuthService().resetPassword(
+    token: 'reset-token',
+    password: 'NewSecure1!',
+    passwordConfirmation: 'NewSecure1!',
+  );
 }
 
 Future<T> _withServer<T>(

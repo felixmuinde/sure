@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:http/http.dart' as http;
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import '../models/auth_tokens.dart';
+import '../models/password_reset_failure.dart';
 import '../models/sso_provider.dart';
 import '../models/user.dart';
 import 'api_config.dart';
@@ -271,6 +272,81 @@ class AuthService {
         'error': 'An unexpected error occurred',
       };
     }
+  }
+
+  /// Asks the server to email a reset link. Returns null on success, which
+  /// doesn't mean the account exists: the server never reveals that.
+  Future<PasswordResetFailure?> requestPasswordReset({required String email}) {
+    return _sendPasswordReset('Password reset request', http.post, {
+      'email': email,
+    });
+  }
+
+  /// Sets a new password with the [token] from the emailed link. Returns null
+  /// on success, after which the server has ended all of the user's sessions.
+  Future<PasswordResetFailure?> resetPassword({
+    required String token,
+    required String password,
+    required String passwordConfirmation,
+  }) {
+    return _sendPasswordReset('Password reset', http.patch, {
+      'token': token,
+      'password': password,
+      'password_confirmation': passwordConfirmation,
+    });
+  }
+
+  Future<PasswordResetFailure?> _sendPasswordReset(
+    String operation,
+    Future<http.Response> Function(
+      Uri url, {
+      Map<String, String>? headers,
+      Object? body,
+    }) send,
+    Map<String, String> body,
+  ) async {
+    try {
+      final response = await send(
+        Uri.parse('${ApiConfig.baseUrl}/api/v1/auth/password_reset'),
+        headers: ApiConfig.jsonHeaders(),
+        body: jsonEncode(body),
+      ).timeout(const Duration(seconds: 30));
+
+      return _passwordResetFailure(response);
+    } on TimeoutException catch (e) {
+      _logAuthException(operation, e);
+      return PasswordResetFailure.network;
+    } on IOException catch (e) {
+      _logAuthException(operation, e);
+      return PasswordResetFailure.network;
+    } on http.ClientException catch (e) {
+      _logAuthException(operation, e);
+      return PasswordResetFailure.network;
+    } catch (e) {
+      _logAuthException(operation, e);
+      return PasswordResetFailure.generic;
+    }
+  }
+
+  PasswordResetFailure? _passwordResetFailure(http.Response response) {
+    final status = response.statusCode;
+    if (status >= 200 && status < 300) return null;
+
+    return switch (status) {
+      403 => PasswordResetFailure.disabled,
+      404 => PasswordResetFailure.unsupported,
+      // Only a rejected password comes with a list of validation errors.
+      422 => _hasValidationErrors(response.body)
+          ? PasswordResetFailure.passwordRejected
+          : PasswordResetFailure.invalidLink,
+      429 => PasswordResetFailure.rateLimited,
+      _ => PasswordResetFailure.generic,
+    };
+  }
+
+  bool _hasValidationErrors(String body) {
+    final data = jsonDecode(body);
+    return data is Map && data['errors'] != null;
   }
 
   Future<Map<String, dynamic>> refreshToken({
